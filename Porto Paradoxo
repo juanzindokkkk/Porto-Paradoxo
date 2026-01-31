@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Porto RPG | O Paradoxo de Outros Mil</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Raleway:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cyan: #00d4ff;
+            --blue: #1e90ff;
+            --purple: #bc13fe;
+            --dark: #02020a;
+            --glass: rgba(10, 10, 25, 0.9);
+            --glow: 0 0 15px rgba(0, 212, 255, 0.4);
+        }
+
+        * { box-sizing: border-box; transition: all 0.3s ease; }
+
+        body {
+            margin: 0; padding: 0; background: var(--dark);
+            font-family: 'Cinzel', serif; color: white;
+            min-height: 100vh; overflow-x: hidden;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        #canvas-stars { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+        .hidden { display: none !important; }
+
+        /* --- INTERFACE MÍSTICA --- */
+        .container {
+            background: var(--glass); padding: 40px; border: 1px solid var(--blue);
+            border-radius: 20px; box-shadow: var(--glow); width: 90%; max-width: 450px;
+            text-align: center; backdrop-filter: blur(15px);
+            animation: portalEntry 1s ease-out;
+        }
+
+        @keyframes portalEntry {
+            from { opacity: 0; transform: scale(0.9) translateY(30px); filter: hue-rotate(90deg); }
+            to { opacity: 1; transform: scale(1) translateY(0); filter: hue-rotate(0deg); }
+        }
+
+        h1 { font-size: 2.8em; color: var(--cyan); text-shadow: 0 0 20px var(--cyan); margin: 0; }
+        .subtitle { font-family: 'Raleway'; font-size: 0.9em; color: #88a; letter-spacing: 2px; margin-bottom: 30px; }
+
+        input, select, textarea {
+            width: 100%; padding: 15px; margin: 10px 0; background: rgba(255, 255, 255, 0.03);
+            border: 1px solid #224; border-radius: 10px; color: white;
+            font-family: 'Raleway', sans-serif; outline: none;
+        }
+
+        input:focus { border-color: var(--cyan); box-shadow: 0 0 10px rgba(0, 212, 255, 0.2); }
+
+        button {
+            width: 100%; padding: 16px; margin-top: 15px; background: transparent;
+            border: 1px solid var(--cyan); color: var(--cyan); font-family: 'Cinzel';
+            font-weight: bold; cursor: pointer; border-radius: 10px;
+            text-transform: uppercase; letter-spacing: 3px; position: relative; overflow: hidden;
+        }
+
+        button:hover { background: var(--cyan); color: var(--dark); box-shadow: 0 0 30px var(--cyan); }
+
+        /* --- LOBBY & MENU --- */
+        .menu-btn {
+            position: fixed; top: 25px; right: 25px; z-index: 1001;
+            width: 50px; height: 50px; background: var(--glass);
+            border: 1px solid var(--cyan); border-radius: 50%; display: flex;
+            flex-direction: column; justify-content: center; align-items: center; cursor: pointer;
+        }
+
+        .menu-btn div { width: 20px; height: 2px; background: var(--cyan); margin: 3px; }
+
+        .sidebar {
+            height: 100%; width: 0; position: fixed; z-index: 2000; top: 0; right: 0;
+            background: rgba(5, 5, 15, 0.98); overflow-x: hidden; transition: 0.5s;
+            border-left: 1px solid var(--cyan); backdrop-filter: blur(10px);
+        }
+
+        .sidebar a {
+            padding: 20px 30px; text-decoration: none; font-size: 1.2em;
+            color: #eee; display: block; border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .sidebar a:hover { background: rgba(0, 212, 255, 0.1); color: var(--cyan); padding-left: 40px; }
+
+        /* --- GRID DE GUILDAS --- */
+        .guild-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px; padding: 40px; width: 100%; max-width: 1400px;
+        }
+
+        .guild-card {
+            background: rgba(15, 15, 35, 0.7); border: 1px solid var(--blue);
+            border-radius: 20px; padding: 30px; text-align: left;
+            position: relative; animation: slideUp 0.6s ease-out;
+        }
+
+        .guild-card:hover { border-color: var(--cyan); box-shadow: var(--glow); transform: translateY(-5px); }
+
+        .guild-card img { width: 80px; height: 80px; border-radius: 50%; border: 2px solid var(--cyan); margin-bottom: 15px; object-fit: cover; }
+
+        /* --- CHAT SISTEMA --- */
+        #box-mensagens {
+            height: 450px; background: rgba(0,0,0,0.6); border: 1px solid var(--blue);
+            border-radius: 15px; margin: 20px 0; padding: 20px; overflow-y: auto;
+            display: flex; flex-direction: column;
+        }
+
+        .balao {
+            padding: 12px 18px; margin: 8px 0; border-radius: 15px;
+            max-width: 85%; font-family: 'Raleway'; line-height: 1.4;
+            position: relative; animation: msgShow 0.3s ease;
+        }
+
+        .balao b { color: var(--cyan); display: block; font-size: 0.7em; margin-bottom: 4px; text-transform: uppercase; }
+
+        .recebida { background: rgba(30, 144, 255, 0.15); align-self: flex-start; border-bottom-left-radius: 2px; border-left: 3px solid var(--blue); }
+        .enviada { background: rgba(188, 19, 254, 0.15); align-self: flex-end; border-bottom-right-radius: 2px; border-right: 3px solid var(--purple); }
+
+        @keyframes msgShow { from { opacity: 0; transform: translateY(10px) scale(0.9); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas-stars"></canvas>
+
+    <div id="tela-login" class="container">
+        <h1>Porto RPG</h1>
+        <p class="subtitle">O SEU MUNDO NO PARADOXO</p>
+        <input type="email" id="email" placeholder="E-mail do Gmail">
+        <input type="password" id="pass" placeholder="Senha Mística">
+        <button onclick="validarLogin()">Desbloquear Portal</button>
+    </div>
+
+    <div id="tela-boas-vindas" class="container hidden">
+        <h1>Identidade</h1>
+        <p class="subtitle">QUEM É VOCÊ NESTE MUNDO?</p>
+        <input type="text" id="char-name" placeholder="Nome do Personagem">
+        <select id="char-gender">
+            <option value="Homem">Homem</option>
+            <option value="Mulher">Mulher</option>
+            <option value="Outro">Outro / Entidade</option>
+        </select>
+        <button onclick="salvarUsuario()">Ancorar no Porto</button>
+    </div>
+
+    <div id="tela-lobby" class="hidden" style="width: 100%; align-self: flex-start;">
+        <div class="menu-btn" onclick="toggleSidebar(true)"><div></div><div></div><div></div></div>
+        
+        <div id="sidebar" class="sidebar">
+            <a href="javascript:void(0)" onclick="toggleSidebar(false)" style="font-size: 2em; color: red;">&times;</a>
+            <h2 style="text-align: center; color: var(--cyan);">Grimório</h2>
+            <a href="javascript:void(0)" onclick="abrirModal('modal-ficha')">📜 Minha Ficha</a>
+            <a href="javascript:void(0)" onclick="abrirModal('modal-guilda')">🛡️ Criar Guilda</a>
+            <a href="javascript:void(0)" onclick="resetGeral()" style="color: #ff4d4d; margin-top: 50px;">🚪 Abandonar Mundo</a>
+        </div>
+
+        <div id="lobby-content" style="text-align: center; padding-top: 100px;">
+            <h1 style="font-size: 4em; filter: drop-shadow(0 0 10px var(--cyan));">Porto RPG</h1>
+            <p class="subtitle">"O seu mundo no paradoxo de outros mil!"</p>
+            <div id="mural-guildas" class="guild-grid"></div>
+        </div>
+
+        <div id="tela-chat" class="hidden" style="max-width: 800px; margin: 0 auto; padding: 20px; padding-top: 100px;">
+            <button onclick="fecharChat()" style="width: auto; padding: 10px 30px;">⬅ Voltar ao Porto</button>
+            <h1 id="chat-titulo" style="margin-top: 20px;">Guilda</h1>
+            <div id="box-mensagens"></div>
+            <div style="display: flex; gap: 15px;">
+                <input type="text" id="input-msg" placeholder="Sussurre algo..." onkeypress="if(event.key==='Enter') enviarMsg()">
+                <button onclick="enviarMsg()" style="width: 120px; margin: 0;">Enviar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-ficha" class="modal-overlay hidden" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:9999; display:flex; justify-content:center; align-items:center;">
+        <div class="container">
+            <h2>📜 Sua Ficha</h2>
+            <div id="dados-ficha" style="text-align: left; font-family: 'Raleway'; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 10px;"></div>
+            <button onclick="fecharModal('modal-ficha')">Fechar</button>
+        </div>
+    </div>
+
+    <div id="modal-guilda" class="modal-overlay hidden" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:9999; display:flex; justify-content:center; align-items:center;">
+        <div class="container">
+            <h2>🛡️ Forjar Guilda</h2>
+            <input type="text" id="g-nome" placeholder="Nome da Ordem">
+            <textarea id="g-sobre" placeholder="A história da guilda..." rows="3"></textarea>
+            <input type="text" id="g-img" placeholder="URL do Brasão (Link da imagem)">
+            <button onclick="criarGuilda()">Consagrar Guilda</button>
+            <button onclick="fecharModal('modal-guilda')" style="border-color:red; color:red;">Cancelar</button>
+        </div>
+    </div>
+
+    <script>
+        // --- MOTOR DE ESTRELAS ---
+        const canvas = document.getElementById('canvas-stars');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+        function initStars() {
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            stars = [];
+            for(let i=0; i<180; i++) stars.push({x: Math.random()*canvas.width, y: Math.random()*canvas.height, s: Math.random()*2, d: Math.random()*0.5});
+        }
+        function drawStars() {
+            ctx.clearRect(0,0,canvas.width, canvas.height); ctx.fillStyle = "white";
+            stars.forEach(s => { ctx.beginPath(); ctx.arc(s.x, s.y, s.s, 0, Math.PI*2); ctx.fill(); s.y += s.d; if(s.y > canvas.height) s.y = 0; });
+            requestAnimationFrame(drawStars);
+        }
+        initStars(); drawStars();
+
+        // --- LÓGICA DE DADOS (LOCALSTORAGE) ---
+        let db = JSON.parse(localStorage.getItem('porto_db')) || { usuario: null, guildas: [], mensagens: {} };
+
+        function save() { localStorage.setItem('porto_db', JSON.stringify(db)); }
+
+        // --- SISTEMA DE TELAS ---
+        function validarLogin() {
+            const email = document.getElementById('email').value;
+            if(email.includes("@gmail.com")) {
+                document.getElementById('tela-login').classList.add('hidden');
+                document.getElementById('tela-boas-vindas').classList.remove('hidden');
+            } else { alert("O paradoxo exige um Gmail válido!"); }
+        }
+
+        function salvarUsuario() {
+            const nome = document.getElementById('char-name').value;
+            const genero = document.getElementById('char-gender').value;
+            if(!nome) return alert("Diga seu nome, viajante!");
+            db.usuario = { nome, genero };
+            save();
+            irParaLobby();
+        }
+
+        function irParaLobby() {
+            document.getElementById('tela-boas-vindas').classList.add('hidden');
+            document.getElementById('tela-login').classList.add('hidden');
+            document.getElementById('tela-lobby').classList.remove('hidden');
+            document.body.style.display = "block";
+            renderGuildas();
+        }
+
+        function toggleSidebar(show) { document.getElementById('sidebar').style.width = show ? "300px" : "0"; }
+        function abrirModal(id) { toggleSidebar(false); document.getElementById(id).classList.remove('hidden'); 
+            if(id === 'modal-ficha') {
+                document.getElementById('dados-ficha').innerHTML = `<b>NOME:</b> ${db.usuario.nome}<br><b>GÊNERO:</b> ${db.usuario.genero}<br><b>STATUS:</b> Ativo no Paradoxo`;
+            }
+        }
+        function fecharModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        // --- GUILDAS ---
+        function criarGuilda() {
+            const nome = document.getElementById('g-nome').value;
+            const sobre = document.getElementById('g-sobre').value;
+            const img = document.getElementById('g-img').value || 'https://i.imgur.com/6bt96vI.png';
+            if(!nome) return alert("A guilda precisa de um nome!");
+            
+            const nova = { id: Date.now(), nome, sobre, img };
+            db.guildas.push(nova);
+            db.mensagens[nova.id] = [];
+            save();
+            fecharModal('modal-guilda');
+            renderGuildas();
+        }
+
+        function renderGuildas() {
+            const mural = document.getElementById('mural-guildas');
+            mural.innerHTML = db.guildas.length ? '' : '<p style="color:#445;">Nenhuma guilda forjada...</p>';
+            db.guildas.forEach(g => {
+                mural.innerHTML += `
+                <div class="guild-card">
+                    <img src="${g.img}">
+                    <h3 style="color:var(--cyan); margin:0;">${g.nome}</h3>
+                    <p style="font-family:'Raleway'; font-size:0.8em; color:#889; margin:15px 0;">${g.sobre}</p>
+                    <button onclick="abrirChat(${g.id})" style="padding:10px; font-size:0.7em;">Entrar na Frequência</button>
+                </div>`;
+            });
+        }
+
+        // --- CHAT TEMPO REAL (SIMULADO COM STORAGE) ---
+        let chatAtivo = null;
+
+        function abrirChat(id) {
+            chatAtivo = id;
+            const guilda = db.guildas.find(g => g.id === id);
+            document.getElementById('lobby-content').classList.add('hidden');
+            document.getElementById('tela-chat').classList.remove('hidden');
+            document.getElementById('chat-titulo').innerText = "🛡️ " + guilda.nome;
+            renderMensagens();
+        }
+
+        function fecharChat() {
+            chatAtivo = null;
+            document.getElementById('tela-chat').classList.add('hidden');
+            document.getElementById('lobby-content').classList.remove('hidden');
+        }
+
+        function enviarMsg() {
+            const input = document.getElementById('input-msg');
+            if(!input.value) return;
+            const msg = { autor: db.usuario.nome, texto: input.value, timing: Date.now() };
+            db.mensagens[chatAtivo].push(msg);
+            save();
+            input.value = "";
+            renderMensagens();
+        }
+
+        function renderMensagens() {
+            const box = document.getElementById('box-mensagens');
+            box.innerHTML = '';
+            db.mensagens[chatAtivo].forEach(m => {
+                const isMinha = m.autor === db.usuario.nome;
+                box.innerHTML += `
+                <div class="balao ${isMinha ? 'enviada' : 'recebida'}">
+                    <b>${m.autor}</b>
+                    ${m.texto}
+                </div>`;
+            });
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function resetGeral() { if(confirm("Deseja mesmo apagar sua existência neste paradoxo?")) { localStorage.clear(); location.reload(); } }
+
+        // Auto-load se já tiver usuário
+        if(db.usuario) { irParaLobby(); }
+    </script>
+</body>
+</html>
